@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Order • Rate • Win</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  
+}
+
+/* PAGE BACKGROUND */
+body {
+  font-family: 'Poppins', sans-serif;
+  background: radial-gradient(circle at top, #ff8a00, #ff6a00, #e65100);
+  color: white;
+  text-align: center; 
+  overflow-x: hidden;
+}
+
+/* MAIN CONTAINER (same logic as .main in working code) */
+.container {
+  max-width: 450px;
+  margin: auto;
+  padding-top: 40px;
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+/* LOGO */
+.logo img {
+  width: 250px;
+  margin-top: 25px;
+  margin-bottom: 30px;
+}
+
+/* TITLE */
+.title {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+/* SUBTITLE */
+.subtitle {
+  font-size: 16px;
+  color: #ffffff;
+  line-height: 1.5;
+  margin-bottom: 30px;
+}
+
+/* INPUT */
+.input-box {
+  width: 100%;
+  padding: 14px;
+  border-radius: 14px;
+  border: none;
+  font-size: 16px;
+  outline: none;
+  background: #ffffff;
+  color: #333;
+  text-align: center;
+  box-sizing: border-box;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+/* BUTTON */
+.btn {
+  width: 100%;
+  padding: 14px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  background: linear-gradient(to right, #ffffff, #ffe0c2);
+  color: #e65100;
+  transition: 0.25s;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+}
+
+.btn:hover {
+  background: linear-gradient(to right, #fdfdfd, #ffd2a8);
+}
+
+.btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* FOOTER */
+.footer {
+  margin-top: 25px;
+  font-size: 10px;
+  color: #ffe0c2;
+  line-height: 1.4;
+}
+</style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- Logo -->
+    <div class="logo">
+      <img src="assets/logo.png" alt="Urban Kitchen">
+    </div>
+
+    <!-- Heading -->
+    <div class="title">Order • Rate • Win</div>
+
+    <div class="subtitle">
+      If you enjoyed your recent meal,<br>
+      rate us and unlock a special surprise 🎁
+    </div>
+
+    <!-- Phone Input -->
+    <input 
+      type="text"
+      id="phone"
+      class="input-box"
+      placeholder="Enter your phone number"
+      maxlength="10"
+      oninput="this.value=this.value.replace(/[^0-9]/g,'')"
+    />
+
+    <!-- CTA -->
+    <button class="btn" id="continueBtn" onclick="goNext()">
+      Continue
+    </button>
+
+    <!-- Footer -->
+    <div class="footer">
+      This website is not affiliated with, endorsed by,<br>
+      or officially connected to any food delivery platform.
+    </div>
+
+  </div>
+
+<script>
+async function goNext() {
+  const phoneInput = document.getElementById("phone");
+  const btn = document.getElementById("continueBtn");
+  const phone = phoneInput.value.trim();
+
+  if (phone.length !== 10) {
+    alert("Please enter a valid 10-digit phone number");
+    return;
+  }
+
+  btn.innerText = "Loading…";
+  btn.disabled = true;
+
+  try {
+    const res = await fetch("https://brandsaver-backend.onrender.com/identify", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        phone, 
+        restaurantId: "urban-kitchen",
+        campaignType: "online",
+        platform: "swiggy"
+      })
+    });
+
+    const data = await res.json();
+
+    if (!data.success) {
+      alert("Something went wrong. Please try again.");
+      btn.innerText = "Continue";
+      btn.disabled = false;
+      return;
+    }
+
+    // Save phone (scoped per restaurant if needed later)
+    localStorage.setItem("phone", phone);  
+    localStorage.setItem("restaurantId", "urban-kitchen");
+    localStorage.setItem("campaignType", "online");
+    localStorage.setItem("platform", "swiggy");
+
+    // 🔁 If previous reward not redeemed
+    if (data.pendingRedeem) {
+      window.location.href = "pending.html";
+      return;
+    }
+
+    // ✅ Normal flow
+    window.location.href = "scratch.html";
+
+  } catch (err) {
+    console.error(err);
+    alert("Server not reachable");
+    btn.innerText = "Continue";
+    btn.disabled = false;
+  }
+}
+</script>
+
+
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Scratch & Win</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #ff8a00, #ff6a00, #e65100);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      padding: 25px 20px;
+      text-align: center;
+    }
+
+    .logo img {
+      width: 200px;
+      margin-bottom: 20px;
+    }
+
+    .title {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #ffe9d6;
+      margin-bottom: 25px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 150px);
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .last-row {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+    }
+
+    canvas {
+      width: 150px;
+      height: 90px;
+      border-radius: 16px;
+      background: linear-gradient(to right, #ffd194, #fafaf9);
+      box-shadow: 0 6px 14px rgba(0,0,0,0.25); 
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      touch-action: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="logo">
+    <img src="assets/logo.png" alt="Urban Kitchen">
+  </div>
+
+  <div class="title">Scratch & Win 🎉</div>
+  <div class="subtitle">Scratch any card to reveal your reward</div>
+
+  <div class="grid">
+    <canvas class="card"></canvas>
+    <canvas class="card"></canvas>
+    <canvas class="card"></canvas>
+    <canvas class="card"></canvas>
+  </div>
+
+  <div class="last-row">
+    <canvas class="card"></canvas>
+  </div>
+
+</div>
+
+<script>
+  const phone = localStorage.getItem("phone");
+  if (!phone) window.location.href = "index.html";
+
+  localStorage.setItem("restaurantId", "urban-kitchen");
+  localStorage.setItem("campaignType", "online");
+  localStorage.setItem("platform", "swiggy");
+
+  const rewards = ["🎉 5% OFF", "🔥 10% OFF", "⭐ 15% OFF"];
+  const selectedReward = rewards[Math.floor(Math.random() * rewards.length)];
+
+  let revealed = false;
+  const cards = document.querySelectorAll(".card");
+
+  cards.forEach(canvas => {
+
+    /* ---------- HI-DPI SETUP (CORRECT) ---------- */
+    const dpr = window.devicePixelRatio || 1;
+    const cssWidth = 150;
+    const cssHeight = 90;
+
+    canvas.width = cssWidth * dpr;
+    canvas.height = cssHeight * dpr;
+    canvas.style.width = cssWidth + "px";
+    canvas.style.height = cssHeight + "px";
+
+    const ctx = canvas.getContext("2d");
+    ctx.scale(dpr, dpr); // now canvas uses CSS pixels
+
+    drawScratchLayer(ctx);
+
+    let isDrawing = false;
+
+    /* ---------- MOUSE ---------- */
+    canvas.addEventListener("mousedown", () => isDrawing = true);
+    canvas.addEventListener("mouseup", () => isDrawing = false);
+    canvas.addEventListener("mousemove", e => scratch(e, canvas, ctx, isDrawing));
+
+    /* ---------- TOUCH (NO OFFSET, NO SCROLL) ---------- */
+    canvas.addEventListener("touchstart", e => {
+      e.preventDefault();
+      isDrawing = true;
+    }, { passive: false });
+
+    canvas.addEventListener("touchend", e => {
+      e.preventDefault();
+      isDrawing = false;
+    }, { passive: false });
+
+    canvas.addEventListener("touchmove", e => {
+      e.preventDefault();
+      scratch(e.touches[0], canvas, ctx, isDrawing);
+    }, { passive: false });
+  });
+
+  function drawScratchLayer(ctx) {
+    ctx.clearRect(0, 0, 150, 90);
+
+    const gradient = ctx.createLinearGradient(0, 0, 150, 90);
+    gradient.addColorStop(0, "#ff9800");
+    gradient.addColorStop(1, "#ffcc80");
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 150, 90);
+
+    ctx.fillStyle = "rgba(255,255,255,0.95)";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "bold 16px Poppins";
+    ctx.fillText("SCRATCH", 75, 45);
+  }
+
+  function scratch(e, canvas, ctx, isDrawing) {
+    if (!isDrawing || revealed) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath();
+    ctx.arc(x, y, 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    checkReveal(canvas, ctx);
+  }
+
+  function checkReveal(canvas, ctx) {
+    const img = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let transparent = 0;
+
+    for (let i = 3; i < img.length; i += 4) {
+      if (img[i] === 0) transparent++;
+    }
+
+    if ((transparent / (img.length / 4)) * 100 > 30) {
+      revealReward(ctx);
+    }
+  }
+
+  function revealReward(ctx) {
+    revealed = true;
+
+    ctx.globalCompositeOperation = "source-over";
+    ctx.clearRect(0, 0, 150, 90);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, 150, 90);
+
+    const [icon, ...text] = selectedReward.split(" ");
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#000";
+
+    ctx.font = "bold 26px Poppins";
+    ctx.fillText(icon, 75, 38);
+
+    ctx.font = "bold 14px Poppins";
+    ctx.fillText(text.join(" "), 75, 60);
+
+     // 🔥 SAVE reward locally for next pages
+    localStorage.setItem("currentReward", selectedReward);
+
+    // 👉 ONLINE FLOW → RATING PAGE FIRST
+    setTimeout(() => {
+      window.location.href = "rating.html";
+    }, 1000);
+  }
+</script>
+
+
+</body>
+</html>

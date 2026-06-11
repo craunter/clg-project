@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Pending Redemption</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style> 
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+body {
+    font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #ff8a00, #ff6a00, #e65100);
+    text-align: center; 
+    overflow-x: hidden;
+}
+.title {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 10px;  
+  margin-top: 50px;
+  color: #000000;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 14px;
+  opacity: 0.8;
+  margin-bottom: 20px; 
+   color: #000000;
+} 
+.code-box { 
+    width: 80%; 
+    background:  #ff8a00;
+    padding: 15px;
+    border-radius: 14px;
+    margin: 0 auto 25px auto;
+}
+
+.code-label { 
+  display: block;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 6px;
+ 
+}
+
+.code-value {
+  margin: 0;
+  font-size: 28px;
+  font-weight: bold; 
+  color: #f80202;
+}
+
+.info {
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.85;
+  margin-bottom: 16px;
+}
+.btn-index {
+    width: 80%;
+    padding: 14px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    background: linear-gradient(to right, #28a745, #34d058);
+    color: white;
+    transition: 0.3s;
+}
+
+.btn-index:hover {
+    background: linear-gradient(to right, #218838, #28a745);
+} 
+.lock {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 22px;
+} 
+
+
+ 
+</style>
+</head>
+
+<body>
+
+<h2 class="title">You have an unused reward 🎁</h2>
+
+<p class="subtitle">
+  Please redeem your previous code before unlocking a new one.
+</p>
+
+<div class="code-box">
+  <span class="code-label">Your Pending Reward Code</span>
+  <h1 id="code" class="code-value">Loading...</h1> 
+  <div id="reward" class="code-label" style="margin-top:10px;">
+  Loading reward...
+</div>
+
+</div>
+
+<p class="info">
+  This code is valid for your next restaurant visit.<br>
+  Please show it at the counter to redeem your reward.
+</p>
+<button class="btn-index" onclick="goHome()">
+    I have redeemed my code
+</button>
+<p class="lock">
+  🔒 New rewards will unlock only after this code is redeemed.
+</p>
+
+
+
+<script>
+async function loadPending() {
+  const phone = localStorage.getItem("phone");
+
+  // ✅ Safety check
+  if (!phone) {
+    console.error("Phone not found in localStorage");
+    window.location.href = "index.html";
+    return;
+  }
+const restaurantID = localStorage.getItem("restaurantID") || "urban-kitchen"; 
+const campaignType = localStorage.getItem("campaignType") || "online";
+const platform = localStorage.getItem("platform") || "swiggy";
+
+const res = await fetch(
+  `https://brandsaver-backend.onrender.com/pending/${restaurantID}/${phone}/${campaignType}/${platform}`
+);
+
+  const data = await res.json();
+
+  if (!data.pending) {
+    window.location.href = "index.html";
+    return;
+  }
+
+  document.getElementById("code").innerText = data.code;
+  document.getElementById("reward").innerText = data.reward;
+}
+
+window.addEventListener("DOMContentLoaded", loadPending); 
+function goHome() {
+  window.location.href = "index.html";
+}
+</script>
+</body>
+</html>

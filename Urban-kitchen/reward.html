@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Reward Unlocked</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+/* Page Background */
+body {
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle at top, #213C51, #000000);
+    color: white;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+/* Main Container */
+.main {
+    max-width: 420px;
+    margin: auto;
+    padding: 40px 20px 30px 20px;
+}
+
+/* Logo */
+.logo img {
+    width: 200px;
+    margin-top: -40px;
+}
+
+/* Decorative Divider */
+.divider {
+    width: 65%;
+    height: 2px;
+    background: linear-gradient(to right, #ff8c00, #ffd700);
+    margin: 10px auto 25px auto;
+    border-radius: 10px;
+}
+
+/* Celebration Badge */
+.badge {
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(to bottom, #ff8c00, #ffd700);
+    border-radius: 50%;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 20px rgba(255,165,0,0.4);
+}
+
+.badge span {
+    font-size: 44px;
+    color: white;
+}
+
+/* Heading */
+.title {
+    font-size: 24px;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+/* Reward Card */
+.card {
+    margin-top: 25px;
+    padding: 20px;
+    border-radius: 18px;
+    background: linear-gradient(to bottom right, #3b2a15, #a67c00);
+    border: 1px solid rgba(255,215,0,0.4);
+    box-shadow: 0px 6px 16px rgba(0,0,0,0.5);
+}
+
+/* Reward Amount */
+.reward-text {
+    font-size: 28px;
+    font-weight: bold;
+    color: #ffd700;
+    margin-bottom: 15px;
+}
+.reward-subtext {
+    font-size: 14px;
+    color: #dddddd;
+    margin-top: 6px;
+    line-height: 1.4;
+}
+
+/* Redeem Box */
+.redeem-box {
+    background: #0f1724;
+    padding: 12px;
+    border-radius: 12px;
+    margin-top: 10px;
+}
+
+.redeem-label {
+    font-size: 12px;
+    color: #aaaaaa;
+}
+
+.redeem-code {
+    font-size: 22px;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+/* Instructions */
+.instructions {
+    margin-top: 15px;
+    font-size: 13px;
+    color: #cccccc;
+    line-height: 1.6;
+}
+
+/* Progress Section */
+.progress-text {
+    margin-top: 25px;
+    font-size: 15px;
+    color: #ffd700;
+}
+
+.progress-bar {
+    width: 80%;
+    height: 8px;
+    background: #2a3d55;
+    border-radius: 10px;
+    margin: 8px auto;
+    overflow: hidden;
+}
+
+.progress-fill {
+    width: 0%;     /* Visit 3 / 5 */
+    height: 100%;
+    background: linear-gradient(to right, #ff8c00, #ffd700);
+    border-radius: 10px;
+} 
+/* Milestone Text */
+.milestone {
+    margin-top: 20px;
+    font-size: 15px;
+    color: #cccccc;
+}
+
+.milestone span {
+    color: #ffd700;
+    font-weight: bold;
+}
+
+/* Done Button */
+.btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 30px;
+    border: none;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    background: linear-gradient(to right, #ff8c00, #ffd700);
+    color: white;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background: linear-gradient(to right, #e07a00, #e6c200);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="main">
+
+    <!-- Logo -->
+    <div class="logo">
+        <img src="assets/logo.png" alt="Urban Kitchen Logo">
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Celebration Badge -->
+    <div class="badge">
+        <span>🎁</span>
+    </div>
+
+    <!-- Heading -->
+    <div class="title">
+        You’ve Won!
+    </div>
+
+    <!-- Reward Card -->
+    <div class="card">
+
+       <div class="reward-text" id="rewardText"></div>
+<div class="reward-subtext" id="rewardSubText">
+</div>
+
+        <div class="redeem-box">
+            <div class="redeem-label">
+                Your Redeem Code:
+            </div>
+
+           <div class="redeem-code" id="redeemCode"></div>
+
+        </div>
+
+        <div class="instructions">
+           “To claim your reward,<br>
+           show this redeem code to the waiter.”<br>
+            Valid on minimum order value of ₹200+
+        </div>
+
+    </div>
+
+    <!-- Progress -->
+   <div class="progress-text" id="rewardVisit"></div>
+
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="rewardFill"></div>
+    </div> 
+        <div class="milestone">
+        Come 4 more times to unlock your <br>
+        <span>🎉 BIG MILESTONE REWARD</span>
+    </div>
+
+    <!-- Bottom Button -->
+    <button class="btn" onclick="finish()">
+        Done
+    </button>
+
+</div>
+
+
+<script>
+/* ---------------- SECURITY ---------------- */
+const phone = localStorage.getItem("phone");
+if (!phone) {
+  window.location.href = "index.html";
+}
+
+/* ---------------- CONTEXT ---------------- */
+const campaignType = localStorage.getItem("campaignType");
+const platform = localStorage.getItem("platform");
+const restaurantId = localStorage.getItem("restaurantId");
+
+if (!campaignType || !platform || !restaurantId) {
+  window.location.href = "index.html";
+}
+
+/* ---------------- LOAD REWARD FROM BACKEND ---------------- */
+async function loadReward() {
+  const reward = localStorage.getItem("currentReward");
+
+  if (!reward) {
+    alert("Reward missing. Please scan again.");
+    window.location.href = "index.html";
+    return;
+  }
+
+  try {
+    const res = await fetch("https://brandsaver-backend.onrender.com/complete-visit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        phone,
+        reward,
+        campaignType,
+        platform,
+        restaurantId
+      })
+    });
+
+    const data = await res.json();
+
+    if (!data.success) {
+      alert("Unable to generate redeem code");
+      window.location.href = "index.html";
+      return;
+    }
+
+    /* ---------------- UI ---------------- */
+    document.getElementById("rewardText").innerText = data.reward;
+    document.getElementById("redeemCode").innerText = data.redeemCode;
+
+    document.getElementById("rewardVisit").innerText =
+      "Visit " + data.visitCount + " / 5";
+
+    document.getElementById("rewardFill").style.width =
+      (data.visitCount / 5) * 100 + "%";
+
+    if (data.reward.includes("5%")) {
+      document.getElementById("rewardSubText").innerText = "(Up to ₹50)";
+    }
+    if (data.reward.includes("10%")) {
+      document.getElementById("rewardSubText").innerText = "(Up to ₹80)";
+    }
+    if (data.reward === "🙂 Better Luck Next Time") {
+      document.getElementById("rewardSubText").innerText =
+        "Come back next time for a bigger reward 🎁";
+    }
+
+  } catch (err) {
+    console.error(err);
+    alert("Server not reachable");
+    window.location.href = "index.html";
+  }
+}
+
+loadReward();
+
+/* ---------------- FINISH ---------------- */
+function finish() {
+  localStorage.removeItem("currentReward");
+  window.location.href = "index.html";
+}
+</script>
+
+
+
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Rate Your Order</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #ff8a00, #ff6a00, #e65100);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center; 
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      padding: 30px 20px;
+      text-align: center;
+    }
+
+    .logo img {
+      width: 200px;
+      margin-bottom: 25px;
+    }
+
+    .title {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #ffe9d6;
+      margin-bottom: 30px;
+      line-height: 1.5;
+    }
+
+    .stars {
+      font-size: 30px;
+      margin-bottom: 25px;
+      color: #fff3cd;
+    }
+    .head { 
+      font-size: 19px;
+      margin-bottom: 15px;
+    }
+    .btn {
+      width: 80%;
+      padding: 14px;
+      border-radius: 14px;
+      border: none;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 14px;
+      transition: 0.3s;
+      color: white;
+    }
+
+    .btn-swiggy {
+      background: linear-gradient(to right, #fc6f04, #f08b2d);
+    } 
+
+    .btn-green {
+      background: linear-gradient(to right, #2ecc71, #27ae60) !important;
+    }
+    .btn:hover {
+      transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(95, 88, 74, 0.35);   
+    }
+    .note {
+      margin-top: 18px;
+      font-size: 12px;
+      color: #ffe0c2;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- Logo -->
+  <div class="logo">
+    <img src="assets/logo.png" alt="Urban Kitchen">
+  </div>
+
+  <div class="title">Rate Your Order</div>
+
+  <div class="subtitle">
+    If you enjoyed your recent online meal,<br>
+    please rate us to unlock your surprise 🎁
+  </div>
+
+  <div class="stars">⭐⭐⭐⭐⭐</div> 
+
+<div class="head">Rate to unlock your surprise</div> 
+
+  <button class="btn btn-swiggy" id="swiggyBtn" onclick="rate('swiggy')">
+    Rate your order
+  </button>
+
+
+  <div class="note">
+    This website is not affiliated with Swiggy .
+  </div>
+
+</div>
+
+<script>
+  // 🔐 Security check
+  const phone = localStorage.getItem("phone");
+  if (!phone) {
+    window.location.href = "index.html";
+  }
+
+  // Persistent flag for rating step
+  const RATING_KEY = "onlineRatingDone";
+
+  function rate() {
+    const btn = document.getElementById("swiggyBtn");
+
+    // ✅ FIRST CLICK → open Swiggy
+    if (!localStorage.getItem(RATING_KEY)) {
+
+      // mark rating as done
+      localStorage.setItem(RATING_KEY, "true");
+
+      // open Swiggy rating page
+      window.open("https://www.google.com/", "_blank"); // replace with real Swiggy link
+
+      // update button UI
+      btn.innerText = "I have submitted my review";
+      btn.classList.add("btn-green");
+
+      return;
+    }
+
+    // ✅ SECOND CLICK → go to reward page
+    window.location.href = "reward.html";
+  }
+
+  // 🔄 Restore button state on reload
+  window.addEventListener("load", () => {
+    if (localStorage.getItem(RATING_KEY)) {
+      const btn = document.getElementById("swiggyBtn");
+      btn.innerText = "I have submitted my review";
+      btn.classList.add("btn-green");
+    }
+  });
+</script>
+
+
+
+
+
+</body>
+</html>

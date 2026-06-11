@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Leave a Review</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+/* Overall Style */
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+/* Page Background */
+body {
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle at top, #213C51, #000000);
+    color: white;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+/* Main Container */
+.main {
+    max-width: 420px;
+    margin: auto;
+    padding: 20px 20px 30px 20px;
+}
+
+/* Logo */
+.logo img {
+    width: 200px;
+    margin-top: 10px;
+}
+
+/* Divider */
+.divider {
+    width: 70%;
+    height: 2px;
+    background: linear-gradient(to right, #ff8c00, #ffd700);
+    margin: 10px auto 25px auto;
+    border-radius: 10px;
+}
+
+/* Status Icon */
+.status-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(to bottom, #ff8c00, #ffd700);
+    border-radius: 50%;
+    margin: auto;
+    display: flex;
+    align-items: center;      /* Push content to bottom */
+    justify-content: center;
+    box-shadow: 0 0 20px rgba(255,165,0,0.4);
+    padding-bottom: 10px;      /* Space from bottom edge */
+}
+
+.badge-logo {
+    width: 40px;               /* Adjust as needed */
+    height: auto; 
+   margin-top: 20px
+}
+
+
+.status-icon span {
+    font-size: 15px;
+    color: rgb(248, 249, 248);
+}
+
+/* Section Titles */
+.title {
+    font-size: 22px;
+    font-weight: bold;
+    margin-top: 15px;
+}
+
+/* Progress Bar */
+.progress-text {
+    margin-top: 10px;
+    font-size: 16px;
+    color: #ffd700;
+}
+
+.progress-bar {
+    width: 80%;
+    height: 8px;
+    background: #2a3d55;
+    border-radius: 10px;
+    margin: 8px auto;
+    overflow: hidden;
+}
+
+.progress-fill {
+    width: 20%;
+    height: 100%;
+    background: linear-gradient(to right, #ff8c00, #ffd700);
+    border-radius: 10px;
+}
+
+/* Milestone Text */
+.milestone {
+    margin-top: 20px;
+    font-size: 15px;
+    color: #cccccc;
+}
+
+.milestone span {
+    color: #ffd700;
+    font-weight: bold;
+}
+
+/* Reward Card */
+.card {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 18px;
+    background: linear-gradient(to bottom right, #3b2a15, #a67c00);
+    border: 1px solid rgba(255,215,0,0.4);
+    box-shadow: 0px 6px 16px rgba(0,0,0,0.5);
+}
+
+.card-icon {
+    font-size: 36px;
+}
+
+.card-title {
+    font-size: 20px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.card-sub {
+    font-size: 13px;
+    color: #dddddd;
+    margin-top: 5px;
+}
+
+/* Review Section */
+.review-card {
+    margin-top: 20px;
+    padding: 20px;
+    border-radius: 18px;
+    background: #142030;
+    border: 1px solid rgba(255,215,0,0.3);
+}
+
+.stars {
+    font-size: 26px;
+    color: #ffd700;
+    letter-spacing: 3px;
+}
+
+.review-text {
+    margin-top: 10px;
+    font-size: 15px;
+}
+
+.review-sub {
+    font-size: 13px;
+    color: #bbbbbb;
+    margin-top: 5px;
+}
+
+/* Button */
+.btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    background: #1e90ff;
+    color: white;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background: #0f78d6;
+}
+.btn-green {
+    background: linear-gradient(to right, #28a745, #34d058) !important;
+    color: white;
+}
+.btn-green:hover {
+    background: linear-gradient(to right, #218838, #28a745) !important;
+}
+</style>
+</head>
+
+<body>
+
+<div class="main">
+
+    <!-- Logo -->
+    <div class="logo">
+        <img src="assets/logo.png" alt="Urban Kitchen Logo">
+    </div>
+
+    <div class="divider"></div> 
+    
+
+    <!-- Loyalty Status -->
+    <div class="status-icon">
+    <img src="assets/up.png" class="badge-logo">
+</div>
+
+
+    <div class="title">
+        Loyalty Progress
+    </div>
+
+    <div class="progress-text" id="visitText">
+        Visit 1 / 5
+    </div>
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <!-- Milestone -->
+    <div class="milestone">
+        Come 4 more times to unlock your <br>
+        <span>🎉 BIG MILESTONE REWARD</span>
+    </div>
+
+    <!-- Reward Card -->
+    <div class="card">
+        <div class="card-icon">🎁</div>
+
+        <div class="card-title"> 
+Enjoying your meal?
+Leave a quick review & unlock Your Mystery Reward.
+        </div>
+
+        <div class="card-sub">
+            (Unlocked on minimum bill ₹200+)
+        </div>
+    </div>
+
+    <!-- Review Card -->
+    <div class="review-card">
+
+        <div class="stars">
+            ★★★★★
+        </div>
+
+        <div class="review-text">
+            ❤️ Support us by sharing your experience
+        </div>
+
+        <div class="review-sub">
+            Leave a Google review to unlock your reward <br>
+            (Takes 20 seconds)
+        </div>
+
+        <button class="btn" id="reviewBtn" onclick="goReview()">
+    Leave a Review
+</button>
+
+
+    </div>
+
+</div>
+<script>
+let phone = localStorage.getItem("phone");
+
+async function goReview() {
+  window.open("https://www.google.com/", "_blank");
+
+  const btn = document.getElementById("reviewBtn");
+  btn.innerText = "I have submitted my review";
+  btn.classList.add("btn-green");
+
+  btn.onclick = () => {
+    window.location.href = "reward.html";
+  };
+}
+</script>
+
+
+
+</body>
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin – Redeem Verification</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+/* Page Background */
+body {
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle at top, #213C51, #000000);
+    color: white;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+/* Logo */
+.logo img {
+    width: 200px;
+    margin-bottom: 50px; 
+    padding-right: 10px;
+}
+.main {
+    max-width: 420px;
+    margin: auto;
+    padding: 60px 20px 40px 20px;
+}
+
+.title {
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+input {
+    width: 90%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    font-size: 16px;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.btn {
+    width: 95%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    background: linear-gradient(to right, #ff8c00, #ffd700);
+    color: black;
+    transition: 0.3s;
+}
+
+.result {
+    margin-top: 25px;
+    padding: 15px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    display: none;
+}
+
+.valid {
+    background: #1b5e20;
+    color: #a5d6a7;
+}
+
+.invalid {
+    background: #7f0000;
+    color: #ffcccc;
+}
+
+.used {
+    background: #5d4037;
+    color: #ffcc80;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="main"> 
+     <div class="logo">
+        <img src="assets/logo.png" alt="Urban Kitchen Logo">
+    </div>
+
+    <div class="title">
+        Redeem Code Verification
+    </div>
+
+    <input type="text" id="codeInput" placeholder="Enter Redeem Code">
+
+    <button class="btn" onclick="verifyCode()">
+        VERIFY CODE
+    </button>
+
+    <div id="resultBox" class="result"></div>
+
+</div>
+
+
+<script>
+const restaurantId = "urban-kitchen"; // ✅ ADD THIS
+
+async function verifyCode() {
+
+  const code = document
+    .getElementById("codeInput")
+    .value.trim()
+    .toUpperCase();
+
+  const resultBox = document.getElementById("resultBox");
+
+  if (!code) {
+    showResult("Please enter a code", "invalid");
+    return;
+  }
+
+  try {
+    const res = await fetch("https://brandsaver-backend.onrender.com/redeem", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        code,
+        restaurantId   // ✅ ADD THIS
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      showResult(data.error || "Invalid Code", "invalid");
+      return;
+    }
+
+    showResult(
+      `
+      ✅ REWARD APPROVED<br><br>
+      🎁 Reward: <b>${data.reward}</b><br>
+      🏷 Campaign: <b>${formatCampaign(data.campaignType)}</b><br>
+      📍 Platform: <b>${data.platform}</b>
+      `,
+      "valid"
+    );
+
+  } catch (err) {
+    console.error(err);
+    showResult("Server not reachable", "invalid");
+  }
+}
+
+function showResult(text, type) {
+  const resultBox = document.getElementById("resultBox");
+  resultBox.style.display = "block";
+  resultBox.className = `result ${type}`;
+  resultBox.innerHTML = text;
+}
+
+function formatCampaign(type) {
+  if (type === "offline") return "🏪 Offline";
+  if (type === "swiggy") return "🛵 Swiggy";
+  if (type === "zomato") return "🍔 Zomato";
+  return type;
+}
+</script>
+
+
+
+
+
+</body>
+</html>

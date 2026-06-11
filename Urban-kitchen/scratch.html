@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Urban Kitchen Rewards</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+/* Page Background */
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+/* Page Background */
+body {
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle at top, #213C51, #000000);
+    color: white;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+/* Main Container */
+.main {
+    max-width: 400px;
+    margin: auto;
+    padding: 30px 20px 40px 20px;
+}
+
+/* Logo */
+.logo img {
+    width: 200px;
+    margin-bottom: 20px;
+}
+
+/* Progress Text */
+.progress-text {
+    font-size: 16px;
+    color: #ffd700;
+    margin-bottom: 6px;
+}
+
+/* Progress Bar */
+.progress-bar {
+    width: 60%;
+    height: 8px;
+    background: #2a3d55;
+    border-radius: 10px;
+    margin: auto;
+    overflow: hidden;
+}
+
+.progress-fill {
+    width: 20%;     /* Visit 1 / 5 */
+    height: 100%;
+    background: linear-gradient(to right, #ff8c00, #ffd700);
+    border-radius: 10px;
+} 
+/* Milestone Text */
+.milestone {
+    margin-top: 20px;
+    font-size: 15px;
+    color: #cccccc;
+}
+
+.milestone span {
+    color: #ffd700;
+    font-weight: bold;
+}
+
+/* Heading */
+.title {
+    font-size: 26px;
+    font-weight: bold;
+    margin-top: 25px;
+    margin-bottom: 8px;
+}
+
+/* Subheading */
+.subtitle {
+    font-size: 14px;
+    color: #bbbbbb;
+    margin-bottom: 25px;
+}
+
+/* Scratch Grid */
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 150px); /* match canvas width */
+    column-gap: 15px;
+    row-gap: 15px;
+    justify-content: center;
+    margin-top: 10px;
+}
+
+
+/* Last Row Center */
+.last-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 15px;
+} 
+.grid canvas {
+    margin: auto;
+}
+.reward-card {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center; 
+  
+}
+
+.reward-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;   /* KEY: centers icon to text width */
+}
+
+.reward-content .icon {
+  font-size: 36px;
+  margin-bottom: 6px;
+}
+
+.reward-content .text {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2; 
+}
+/* Card Style */
+canvas {
+    width: 150px;
+    border-radius: 16px;
+    background: linear-gradient(#ffffff);
+    box-shadow: 0px 4px 10px rgba(215, 208, 4, 0.3);
+    border: 2px solid rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+
+    /* 🔒 STOP MOBILE SCROLL */
+    touch-action: none;
+}
+
+
+/* Result Box */
+.hidden {
+    display: none;
+}
+
+
+.footer {
+    margin-top: 30px;
+    font-size: 13px;
+    color: #ffffff;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="main">
+
+    <!-- Logo -->
+    <div class="logo">
+        <img src="assets/logo.png" alt="Urban Kitchen Logo">
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-text" id="visitText"></div>
+
+
+    <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div> 
+    </div> 
+        <!-- Milestone -->
+    <div class="milestone">
+        Come 4 more times to unlock your <br>
+        <span>🎉 BIG MILESTONE REWARD</span>
+    </div>
+
+    <!-- Heading -->
+    <div class="title">
+        Scratch & Win!
+    </div>
+
+    <!-- Subheading -->
+    <div class="subtitle">
+        Pick any card to reveal your reward
+    </div>
+
+    <!-- Scratch Cards -->
+    <div id="cardsArea">
+
+    <div class="grid">
+        <canvas class="card" width="150" height="90"></canvas>
+        <canvas class="card" width="150" height="90"></canvas>
+
+        <canvas class="card" width="150" height="90"></canvas>
+        <canvas class="card" width="150" height="90"></canvas>
+    </div>
+
+    <div class="last-row">
+        <canvas class="card" width="150" height="90"></canvas>
+    </div>
+
+</div>
+
+
+    <!-- Result -->
+    <div id="result" class="hidden">
+        <h3>🎉 You Won a Mystery Reward!</h3>
+        <p style="color:#bbbbbb">Valid on minimum bill ₹200+</p>
+
+        <button class="btn" id="nextBtn" onclick="goNext()">
+            Continue
+        </button>
+    </div>
+
+
+</div> 
+<script> 
+const phone = localStorage.getItem("phone");
+const restaurantId = localStorage.getItem("restaurantId"); // "urban-kitchen"
+const campaignType = localStorage.getItem("campaignType"); // "offline"
+const platform = localStorage.getItem("platform");         // "in-store"
+
+if (!phone || !restaurantId || !campaignType || !platform) {
+  window.location.href = "index.html";
+}
+
+/* --------------------------------------------------
+   STATE
+-------------------------------------------------- */
+let visit = 0;
+let selectedReward = "";
+let revealed = false;
+
+/* --------------------------------------------------
+   LOAD VISIT INFO (NO VISIT INCREMENT)
+-------------------------------------------------- */
+async function loadVisit() {
+  try {
+    const res = await fetch("https://brandsaver-backend.onrender.com/identify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        phone,
+        restaurantId,
+        campaignType,
+        platform
+      })
+    });
+
+    const data = await res.json();
+
+    if (!data.success) {
+      window.location.href = "index.html";
+      return;
+    }
+
+    visit = data.visitCount;
+
+    // UI
+    document.getElementById("visitText").innerText =
+      "Visit " + (visit + 1) + " / 5";
+
+    document.getElementById("progressFill").style.width =
+      ((visit + 1) / 5) * 100 + "%";
+
+    // RULE: Visit 1 always mystery
+    if (visit === 0) {
+      selectedReward = "🎁 Mystery Reward";
+    } else {
+      const pool = [
+        "🎉 5% OFF",
+        "🔥 10% OFF",
+        "🎁 Mystery Reward",
+        "⭐ Double Reward Next Visit",
+        "🙂 Better Luck Next Time"
+      ];
+      selectedReward = pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    localStorage.setItem("currentReward", selectedReward);
+
+  } catch (err) {
+    console.error(err);
+    window.location.href = "index.html";
+  }
+}
+
+window.addEventListener("load", loadVisit);
+
+// SCRATCH LOGIC
+let cards = document.querySelectorAll(".card");
+
+cards.forEach(canvas => {
+
+    /* -------------------------------
+       HIGH-DPI CANVAS FIX (CRITICAL)
+    -------------------------------- */
+    const dpr = window.devicePixelRatio || 1;
+
+    const cssWidth = 150;
+    const cssHeight = 90;
+
+    canvas.width = cssWidth * dpr;
+    canvas.height = cssHeight * dpr;
+
+    canvas.style.width = cssWidth + "px";
+    canvas.style.height = cssHeight + "px";
+
+    let ctx = canvas.getContext("2d");
+    ctx.scale(dpr, dpr);
+
+    /* -------------------------------
+       BASE LAYER
+    -------------------------------- */
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, cssWidth, cssHeight);
+
+    /* -------------------------------
+       SCRATCH OVERLAY
+    -------------------------------- */
+    let gradient = ctx.createLinearGradient(0, 0, cssWidth, cssHeight);
+    gradient.addColorStop(0, "#ff8c00");
+    gradient.addColorStop(1, "#ffd700");
+
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, cssWidth, cssHeight);
+
+    /* -------------------------------
+       SCRATCH TEXT (SHARP)
+    -------------------------------- */
+    ctx.fillStyle = "rgba(255,255,255,0.9)";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "bold 16px Arial";
+    ctx.fillText("SCRATCH", cssWidth / 2, cssHeight / 2);
+
+    let isDrawing = false;
+
+    /* -------------------------------
+       MOUSE EVENTS
+    -------------------------------- */
+    canvas.addEventListener("mousedown", () => isDrawing = true);
+    canvas.addEventListener("mouseup", () => isDrawing = false);
+    canvas.addEventListener("mousemove", (e) => scratch(e, canvas, ctx, isDrawing));
+
+    /* -------------------------------
+       TOUCH EVENTS (NO SCROLL)
+    -------------------------------- */
+    canvas.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        isDrawing = true;
+    }, { passive: false });
+
+    canvas.addEventListener("touchend", (e) => {
+        e.preventDefault();
+        isDrawing = false;
+    }, { passive: false });
+
+    canvas.addEventListener("touchmove", (e) => {
+        e.preventDefault();
+        scratchTouch(e, canvas, ctx, isDrawing);
+    }, { passive: false });
+});
+
+function scratch(e, canvas, ctx, isDrawing){
+
+    if(!isDrawing) return;
+    if(revealed) return;
+
+    let rect = canvas.getBoundingClientRect();
+    let x = e.clientX - rect.left;
+    let y = e.clientY - rect.top;
+
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.beginPath();
+    ctx.arc(x, y, 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    checkReveal(canvas, ctx);
+}
+
+function scratchTouch(e, canvas, ctx, isDrawing){
+    if (!isDrawing) return;
+    let touch = e.touches[0];
+    scratch(touch, canvas, ctx, isDrawing);
+}
+
+
+function checkReveal(canvas, ctx){
+
+    let imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    let pixels = imgData.data;
+
+    let transparent = 0;
+
+    for(let i = 3; i < pixels.length; i += 4){
+        if(pixels[i] === 0){
+            transparent++;
+        }
+    }
+
+    let percent = (transparent / (pixels.length / 4)) * 100;
+
+    if(percent > 35){
+        revealReward(canvas, ctx);
+    }
+}
+
+function revealReward(canvas, ctx){
+
+    revealed = true;
+
+    ctx.globalCompositeOperation = "source-over";
+
+    // Clear and show white background
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // -------- DRAW REWARD TEXT --------
+    let words = selectedReward.split(" ");
+    let icon = words[0];
+
+    let remaining = words.slice(1).join(" ");
+
+    let line1 = "";
+    let line2 = "";
+
+    if (remaining.length > 16) {
+        let mid = Math.floor(remaining.length / 2);
+        let splitIndex = remaining.lastIndexOf(" ", mid);
+
+        line1 = remaining.substring(0, splitIndex);
+        line2 = remaining.substring(splitIndex + 1);
+    } else {
+        line1 = remaining;
+    }
+
+    ctx.fillStyle = "#000000";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    // Use CSS pixel size (important after DPR scaling)
+const centerX = 75;  // 150px / 2
+const centerY = 45;   // 90px / 2
+
+ctx.textAlign = "center";
+ctx.textBaseline = "middle";
+
+// Heights
+const iconSize = 26;
+const textSize = 15;
+const lineGap = 4;
+
+// Calculate total block height
+let lines = line2 ? 3 : 2;
+let totalHeight =
+    iconSize +
+    lineGap +
+    textSize * (lines - 1);
+
+// Starting Y so block is vertically centered
+let startY = centerY - totalHeight / 2;
+
+// Draw icon
+ctx.font = `bold ${iconSize}px Arial`;
+ctx.fillText(icon, centerX, startY + iconSize / 2);
+
+// Draw text lines
+ctx.font = `bold ${textSize}px Arial`;
+ctx.fillText(line1, centerX, startY + iconSize + lineGap + textSize / 2);
+
+if (line2) {
+    ctx.fillText(
+        line2,
+        centerX,
+        startY + iconSize + lineGap + textSize * 1.5
+    );
+}
+
+  setTimeout(() => { 
+    if (visit === 0) {
+      window.location.href = "rating.html";
+    } else {
+      window.location.href = "reward.html";
+    } 
+
+    
+  }, 1000);
+}
+</script>
+
+
+</body>
+</html>

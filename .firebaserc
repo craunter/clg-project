@@ -1,0 +1,24 @@
+{
+  "projects": {
+    "default": "brandsaver-urban"
+  },
+  "targets": {
+    "brandsaver-urban": {
+      "hosting": {
+        "admin": [
+          "fir-hosting-site-create-urban-kitchen-admin-ba7ca"
+        ],
+        "customer": [
+          "brandsaver-urban"
+        ],
+        "swiggy": [
+          "urban-kitchen-swiggy"
+        ],
+        "landing": [
+          "brandsaver"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

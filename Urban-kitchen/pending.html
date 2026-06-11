@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Pending Redemption</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+/* Page Background */
+body {
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle at top, #213C51, #000000);
+    color: rgb(236, 42, 20);
+    text-align: center;
+    overflow-x: hidden;
+}
+
+.main {
+    max-width: 420px;
+    margin: auto;
+    padding: 70px 20px 40px;
+}
+
+.warning {
+    font-size: 36px;
+    margin-bottom: 15px;
+}
+
+.text {
+    font-size: 16px;
+    color: #efeded;
+    margin-bottom: 25px;
+}
+
+.code-box {
+    background: #0f1724;
+    padding: 18px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+}
+
+.code-label {
+    font-size: 16px;
+    color: #aaaaaa; 
+    margin-bottom: 10px;
+}
+
+.code-value{
+    font-size: 26px;
+    color: #2fc443;
+}
+
+.note {
+    font-size: 14px;
+    color: #bbbbbb;
+    line-height: 1.5;
+} 
+.btn-green {
+    width: 80%;
+    padding: 14px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    background: linear-gradient(to right, #28a745, #34d058);
+    color: white;
+    transition: 0.3s;
+}
+
+.btn-green:hover {
+    background: linear-gradient(to right, #218838, #28a745);
+} 
+</style>
+</head>
+
+<body>
+
+<div class="main">
+
+    <div class="warning">⚠ Action Required</div>
+
+    <div class="text">
+        Redeem your previous reward to continue
+    </div>
+
+    <div class="code-box">
+        <div class="code-label">Your Pending Redeem Code</div>
+      <div id="code" class="code-value">Loading...</div> 
+      <div id="reward" class="code-label" style="margin-top:10px;">
+  Loading reward...
+</div>
+
+    </div>
+
+    <div class="note">
+        Please show this code at the restaurant counter.<br>
+        After redemption, scan the QR again to unlock a new reward.
+    </div> 
+   <button class="btn-green" onclick="goHome()">
+    I have redeemed my code
+</button>  
+
+</div>
+
+<script>
+async function loadPending() {
+  const phone = localStorage.getItem("phone");
+
+  // ✅ Safety check
+  if (!phone) {
+    console.error("Phone not found in localStorage");
+    window.location.href = "index.html";
+    return;
+  }
+const restaurantID = localStorage.getItem("restaurantID") || "urban-kitchen";
+const campaignType = localStorage.getItem("campaignType") || "offline";
+const platform = localStorage.getItem("platform") || "in-store"; 
+
+
+const res = await fetch(
+  `https://brandsaver-backend.onrender.com/pending/${restaurantID}/${phone}/${campaignType}/${platform}`
+);
+
+
+  const data = await res.json();
+
+  if (!data.pending) {
+    window.location.href = "index.html";
+    return;
+  }
+
+  document.getElementById("code").innerText = data.code;
+  document.getElementById("reward").innerText = data.reward;
+}
+
+window.addEventListener("DOMContentLoaded", loadPending); 
+
+function goHome() {
+  window.location.href = "index.html";
+}
+
+</script>
+
+
+</body>
+</html>

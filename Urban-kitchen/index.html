@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Urban Kitchen</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+/* Page Background */
+body {
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle at top, #213C51, #000000);
+    color: white;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+/* Main Container */
+.main {
+    max-width: 450px;
+    margin: auto;
+    padding-top: 25px;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+/* Logo */
+.logo img {
+    width: 250px;
+    margin-bottom: 40px; 
+    margin-top: 50px;
+}
+
+/* Title */
+.title {
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    color: #f5e6c8;
+    margin-top: 0px;
+    margin-bottom: 10px;
+}
+
+.btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+
+/* Subtitle */
+.subtitle {
+    font-size: 15px;
+    color: #aaaaaa;
+    margin-bottom: 40px;
+}
+
+/* Input Field */
+.input-box {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid #434317;
+    font-size: 16px;
+    outline: none;
+    background: #061E29;
+    color: white;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+/* Button */
+.btn {
+    width: 100%;
+    padding: 14px;
+    margin-top: 20px;
+    border: none;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    background: linear-gradient(to right, #ff8c00, #ffd700);
+    color: black;
+    transition: 0.3s;
+}
+
+/* Hover Effect */
+.btn:hover {
+    background: linear-gradient(to right, #e07a00, #e6c200);
+}
+
+/* Footer text */
+.footer {
+    margin-top: 0px;
+    font-size: 13px;
+    color: #888;
+}
+
+/* Gift icon text */
+.reward {
+    margin-top: 15px; 
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: #bbbbbb;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="main">
+
+    <!-- LOGO -->
+    <div class="logo">
+        <img src="assets/logo.png" alt="Urban Kitchen Logo">
+    </div>
+
+    <!-- MAIN TITLE -->
+    <div class="title">
+       Welcome to Urban Kitchen
+    </div>
+
+
+    <!-- SUPPORT TEXT -->
+    <div class="subtitle">
+        Register to unlock exclusive rewards
+    </div>
+
+    <!-- INPUT -->
+    <input 
+       type="text"
+        id="phone"
+        class="input-box"
+        placeholder="Phone number"
+        maxlength="10"
+        oninput="validateNumber(this)"
+    >
+
+    <!-- CTA BUTTON -->
+ <button class="btn" id="continueBtn" onclick="goNext()">Continue</button>
+
+
+    <!-- MICRO COPY -->
+    <div class="reward">
+        🎁 Play & win exciting rewards!
+    </div>
+
+    
+</div>
+
+
+<script>
+function validateNumber(input) {
+  input.value = input.value.replace(/[^0-9]/g, "");
+}
+
+async function goNext() {
+  const phoneInput = document.getElementById("phone");
+  const btn = document.getElementById("continueBtn");
+  const phone = phoneInput.value.trim();
+
+  if (phone.length !== 10) {
+    alert("Please enter a valid 10-digit phone number");
+    return;
+  }
+
+  btn.innerText = "Loading...";
+  btn.disabled = true;
+
+  try {
+    const res = await fetch("https://brandsaver-backend.onrender.com/identify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        phone,
+        restaurantId: "urban-kitchen",
+        campaignType: "offline",
+        platform: "in-store"
+      })
+    });
+
+    if (!res.ok) {
+      const errData = await res.json();
+      console.error("Backend error:", errData);
+      alert(errData.error || "Something went wrong");
+      btn.innerText = "Continue";
+      btn.disabled = false;
+      return;
+    }
+
+    const data = await res.json();
+
+    // Save context
+    localStorage.setItem("phone", phone);
+    localStorage.setItem("restaurantId", "urban-kitchen");
+    localStorage.setItem("campaignType", "offline");
+    localStorage.setItem("platform", "in-store");
+
+    if (data.pendingRedeem) {
+      window.location.href = "pending.html";
+      return;
+    }
+
+    window.location.href = "scratch.html";
+
+  } catch (err) {
+    console.error(err);
+    alert("Server not reachable. Try again later.");
+    btn.innerText = "Continue";
+    btn.disabled = false;
+  }
+}
+</script>
+
+
+
+</body>
+</html>
